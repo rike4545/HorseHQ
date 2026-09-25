@@ -10,13 +10,13 @@ import Foundation
 import UniformTypeIdentifiers
 
 enum FileStore {
-    static func documentsDir() throws -> URL {
+    nonisolated static func documentsDir() throws -> URL {
         let urls = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)
         guard let dir = urls.first else { throw NSError(domain: "FileStore", code: 1) }
         return dir
     }
 
-    static func copyIntoAppDocuments(from source: URL) throws -> String {
+    nonisolated static func copyIntoAppDocuments(from source: URL) throws -> String {
         let dir = try documentsDir()
         let ext = source.pathExtension.isEmpty ? "dat" : source.pathExtension
         let filename = "\(UUID().uuidString).\(ext)"
@@ -33,7 +33,7 @@ enum FileStore {
         return filename
     }
 
-    static func urlForStoredFilename(_ filename: String) throws -> URL {
+    nonisolated static func urlForStoredFilename(_ filename: String) throws -> URL {
         try documentsDir().appendingPathComponent(filename)
     }
 }

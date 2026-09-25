@@ -337,6 +337,77 @@ struct StatusPill: View {
     }
 }
 
+struct PlannerMetricTile: View {
+    @Environment(\.magicTheme) private var T
+    let title: String
+    let value: String
+    let systemImage: String
+    var accent: Color?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 6) {
+                Image(systemName: systemImage)
+                    .font(.caption.weight(.bold))
+                    .foregroundStyle(tileAccent)
+                Text(title)
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+            }
+
+            Text(value)
+                .font(.title2.weight(.bold))
+                .monospacedDigit()
+                .foregroundStyle(.primary)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(12)
+        .background(tileAccent.opacity(0.13), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .strokeBorder(Color.white.opacity(0.14), lineWidth: 1)
+        )
+        .accessibilityElement(children: .combine)
+    }
+
+    private var tileAccent: Color {
+        accent ?? T.accent
+    }
+}
+
+struct ScreenSectionHeader: View {
+    let title: String
+    var subtitle: String?
+    var systemImage: String?
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            if let systemImage {
+                Image(systemName: systemImage)
+                    .font(.subheadline.weight(.bold))
+                    .foregroundStyle(.secondary)
+            }
+
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title)
+                    .font(.headline)
+                if let subtitle, !subtitle.isEmpty {
+                    Text(subtitle)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+            }
+
+            Spacer(minLength: 0)
+        }
+        .textCase(nil)
+        .padding(.horizontal, 2)
+        .accessibilityElement(children: .combine)
+    }
+}
+
 // MARK: - Convenience modifiers referenced by your views
 
 extension View {

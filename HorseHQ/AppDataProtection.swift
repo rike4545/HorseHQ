@@ -1,13 +1,13 @@
 import Foundation
 
 enum AppDataProtection {
-    private static let backupRootFolder = "DataBackups"
-    private static let maxBackupCount = 14
-    private static let lastVersionBackupKey = "backup.lastVersionCompleted"
-    private static let lastDailyBackupKey = "backup.lastDailyDayKey"
-    private static let preflightVersionBackupKey = "backup.lastPreflightVersion"
+    private nonisolated static let backupRootFolder = "DataBackups"
+    private nonisolated static let maxBackupCount = 14
+    private nonisolated static let lastVersionBackupKey = "backup.lastVersionCompleted"
+    private nonisolated static let lastDailyBackupKey = "backup.lastDailyDayKey"
+    private nonisolated static let preflightVersionBackupKey = "backup.lastPreflightVersion"
 
-    static func createPreflightBackupIfNeeded() {
+    nonisolated static func createPreflightBackupIfNeeded() {
         let defaults = UserDefaults.standard
         let version = appVersionString
         guard defaults.string(forKey: preflightVersionBackupKey) != version else { return }
@@ -21,7 +21,7 @@ enum AppDataProtection {
         }
     }
 
-    static func createLaunchBackupIfNeeded() {
+    nonisolated static func createLaunchBackupIfNeeded() {
         let defaults = UserDefaults.standard
         let version = appVersionString
         let today = dayKey(for: .now)
@@ -39,7 +39,7 @@ enum AppDataProtection {
         }
     }
 
-    static func attemptRestoreFromLatestBackup() -> Bool {
+    nonisolated static func attemptRestoreFromLatestBackup() -> Bool {
         do {
             let backups = try existingBackupFolders()
             for folder in backups {
@@ -55,7 +55,7 @@ enum AppDataProtection {
         return false
     }
 
-    private static func createBackup(reason: String) throws {
+    private nonisolated static func createBackup(reason: String) throws {
         let fm = FileManager.default
         let root = try backupRootURL(createIfMissing: true)
         let backupFolder = root.appendingPathComponent("\(timestampKey(for: .now))-\(safeFolderName(reason))", isDirectory: true)
@@ -82,7 +82,7 @@ enum AppDataProtection {
         try pruneBackupsIfNeeded(in: root)
     }
 
-    private static func replaceDirectory(at destination: URL, with source: URL) throws {
+    private nonisolated static func replaceDirectory(at destination: URL, with source: URL) throws {
         let fm = FileManager.default
         let parent = destination.deletingLastPathComponent()
         let staging = parent.appendingPathComponent("\(destination.lastPathComponent).restore-staging", isDirectory: true)
@@ -109,7 +109,7 @@ enum AppDataProtection {
         }
     }
 
-    private static func pruneBackupsIfNeeded(in root: URL) throws {
+    private nonisolated static func pruneBackupsIfNeeded(in root: URL) throws {
         let backups = try existingBackupFolders()
         guard backups.count > maxBackupCount else { return }
         for folder in backups.dropFirst(maxBackupCount) {
@@ -117,7 +117,7 @@ enum AppDataProtection {
         }
     }
 
-    private static func existingBackupFolders() throws -> [URL] {
+    private nonisolated static func existingBackupFolders() throws -> [URL] {
         let root = try backupRootURL(createIfMissing: true)
         let items = try FileManager.default.contentsOfDirectory(
             at: root,
@@ -132,7 +132,7 @@ enum AppDataProtection {
             .sorted { $0.lastPathComponent > $1.lastPathComponent }
     }
 
-    private static func backupRootURL(createIfMissing: Bool) throws -> URL {
+    private nonisolated static func backupRootURL(createIfMissing: Bool) throws -> URL {
         let url = try FileStore.documentsDir().appendingPathComponent(backupRootFolder, isDirectory: true)
         if createIfMissing {
             try FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
@@ -140,7 +140,7 @@ enum AppDataProtection {
         return url
     }
 
-    private static func applicationSupportDirectory(createIfMissing: Bool) throws -> URL {
+    private nonisolated static func applicationSupportDirectory(createIfMissing: Bool) throws -> URL {
         let base = try FileManager.default.url(
             for: .applicationSupportDirectory,
             in: .userDomainMask,
@@ -150,14 +150,14 @@ enum AppDataProtection {
         return base
     }
 
-    private static func writeUserDefaultsJSON(to url: URL) throws {
+    private nonisolated static func writeUserDefaultsJSON(to url: URL) throws {
         let dictionary = UserDefaults.standard.dictionaryRepresentation()
         let sanitized = sanitizeForJSON(dictionary) as? [String: Any] ?? [:]
         let data = try JSONSerialization.data(withJSONObject: sanitized, options: [.prettyPrinted, .sortedKeys])
         try data.write(to: url, options: [.atomic])
     }
 
-    private static func sanitizeForJSON(_ value: Any) -> Any? {
+    private nonisolated static func sanitizeForJSON(_ value: Any) -> Any? {
         switch value {
         case let value as String:
             return value
@@ -208,19 +208,19 @@ enum AppDataProtection {
         }
     }
 
-    private static var appVersionString: String {
+    private nonisolated static var appVersionString: String {
         let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0"
         let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "0"
         return "\(version) (\(build))"
     }
 
-    private static func safeFolderName(_ text: String) -> String {
+    private nonisolated static func safeFolderName(_ text: String) -> String {
         let allowed = CharacterSet.alphanumerics.union(CharacterSet(charactersIn: "-_"))
         let mapped = text.unicodeScalars.map { allowed.contains($0) ? Character($0) : "-" }
         return String(mapped)
     }
 
-    private static func timestampKey(for date: Date) -> String {
+    private nonisolated static func timestampKey(for date: Date) -> String {
         let formatter = DateFormatter()
         formatter.locale = Locale(identifier: "en_US_POSIX")
         formatter.calendar = Calendar(identifier: .gregorian)
@@ -228,7 +228,7 @@ enum AppDataProtection {
         return formatter.string(from: date)
     }
 
-    private static func dayKey(for date: Date) -> String {
+    private nonisolated static func dayKey(for date: Date) -> String {
         let formatter = DateFormatter()
         formatter.locale = Locale(identifier: "en_US_POSIX")
         formatter.calendar = Calendar(identifier: .gregorian)
@@ -236,20 +236,20 @@ enum AppDataProtection {
         return formatter.string(from: date)
     }
 
-    private static func isoString(from date: Date) -> String {
+    private nonisolated static func isoString(from date: Date) -> String {
         let formatter = ISO8601DateFormatter()
         formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
         return formatter.string(from: date)
     }
 }
 
-private struct BackupManifest: Codable {
+private nonisolated struct BackupManifest: Codable {
     var createdAtISO8601: String
     var appVersion: String
     var reason: String
 }
 
-private extension JSONEncoder {
+private nonisolated extension JSONEncoder {
     static var pretty: JSONEncoder {
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
