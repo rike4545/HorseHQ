@@ -1,4 +1,4 @@
-"HorseHQ" = "HorseHQ";
+"HorseHQ" = "EquiKeep";
 "Today" = "Aujourd’hui";
 "Horses" = "Chevaux";
 "Calendar" = "Calendrier";
@@ -131,5 +131,5 @@
 "Notifications disabled in app." = "Notifications désactivées dans l’app.";
 "Notification permission is denied. Enable it in iOS Settings." = "L’autorisation des notifications est refusée. Activez-la dans les Réglages iOS.";
 "Notifications are enabled." = "Les notifications sont activées.";
-"HorseHQ reminder test" = "Test de rappel HorseHQ";
+"HorseHQ reminder test" = "EquiKeep reminder test";
 "Notifications are working." = "Les notifications fonctionnent.";

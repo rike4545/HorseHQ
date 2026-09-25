@@ -1,4 +1,4 @@
-"HorseHQ" = "HorseHQ";
+"HorseHQ" = "EquiKeep";
 "Today" = "今日";
 "Horses" = "马匹";
 "Calendar" = "日历";
@@ -131,5 +131,5 @@
 "Notifications disabled in app." = "应用内通知已关闭。";
 "Notification permission is denied. Enable it in iOS Settings." = "通知权限已被拒绝。请在 iOS 设置中启用。";
 "Notifications are enabled." = "通知已启用。";
-"HorseHQ reminder test" = "HorseHQ 提醒测试";
+"HorseHQ reminder test" = "EquiKeep reminder test";
 "Notifications are working." = "通知功能正常。";

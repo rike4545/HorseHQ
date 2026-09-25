@@ -9,6 +9,8 @@ struct RootView: View {
         case today
         case horses
         case calendar
+        case operations
+        case assistant
         case more
         var id: String { storageKey }
 
@@ -17,6 +19,8 @@ struct RootView: View {
             case .today: return "today"
             case .horses: return "horses"
             case .calendar: return "calendar"
+            case .operations: return "operations"
+            case .assistant: return "assistant"
             case .more: return "more"
             }
         }
@@ -26,6 +30,8 @@ struct RootView: View {
             case .today: return NSLocalizedString("Planner", comment: "Root tab")
             case .horses: return NSLocalizedString("Horses", comment: "Root tab")
             case .calendar: return NSLocalizedString("Schedule", comment: "Root tab")
+            case .operations: return NSLocalizedString("Operations", comment: "Root tab")
+            case .assistant: return NSLocalizedString("Assistant", comment: "Root tab")
             case .more: return NSLocalizedString("Trunk", comment: "Root tab")
             }
         }
@@ -35,6 +41,8 @@ struct RootView: View {
             case .today: return "figure.equestrian.sports"
             case .horses: return "hare"
             case .calendar: return "calendar"
+            case .operations: return "building.2"
+            case .assistant: return "sparkles"
             case .more: return "shippingbox.circle"
             }
         }
@@ -53,7 +61,7 @@ struct RootView: View {
                             .tag(tab)
                     }
                     .listStyle(.sidebar)
-                    .navigationTitle(Text("HorseHQ"))
+                    .navigationTitle(Text("EquiKeep"))
                 } detail: {
                     detailView(for: selection ?? .today)
                         .safeAreaInset(edge: .bottom) {
@@ -78,11 +86,22 @@ struct RootView: View {
                         .tabItem { Label(NSLocalizedString("Schedule", comment: "Root tab"), systemImage: "calendar") }
                         .tag(RootTab.calendar)
 
+                    EquiKeepOperationsView()
+                        .safeAreaInset(edge: .bottom) { AdBannerPlacementView() }
+                        .tabItem { Label(NSLocalizedString("Operations", comment: "Root tab"), systemImage: "building.2") }
+                        .tag(RootTab.operations)
+
+                    EquiKeepAssistantView()
+                        .safeAreaInset(edge: .bottom) { AdBannerPlacementView() }
+                        .tabItem { Label(NSLocalizedString("Assistant", comment: "Root tab"), systemImage: "sparkles") }
+                        .tag(RootTab.assistant)
+
                     MoreView()
                         .safeAreaInset(edge: .bottom) { AdBannerPlacementView() }
                         .tabItem { Label(NSLocalizedString("Trunk", comment: "Root tab"), systemImage: "shippingbox.circle") }
                         .tag(RootTab.more)
                 }
+                .tabBarMinimizeBehavior(.onScrollDown)
                 .magicalToolbar()
             }
         }
@@ -106,6 +125,10 @@ struct RootView: View {
             HorsesView()
         case .calendar:
             CalendarView()
+        case .operations:
+            EquiKeepOperationsView()
+        case .assistant:
+            EquiKeepAssistantView()
         case .more:
             MoreView()
         }
