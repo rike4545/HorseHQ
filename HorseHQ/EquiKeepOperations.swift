@@ -1,0 +1,359 @@
+import SwiftUI
+import SwiftData
+
+@Model
+final class ClientProfile {
+    var id: UUID
+    var name: String
+    var email: String
+    var phone: String
+    var notes: String
+
+    init(id: UUID = UUID(), name: String, email: String = "", phone: String = "", notes: String = "") {
+        self.id = id
+        self.name = name
+        self.email = email
+        self.phone = phone
+        self.notes = notes
+    }
+}
+
+@Model
+final class StaffMember {
+    var id: UUID
+    var name: String
+    var role: String
+    var phone: String
+    var preferredLanguage: String
+    var isActive: Bool
+
+    init(id: UUID = UUID(), name: String, role: String = "Staff", phone: String = "", preferredLanguage: String = "English", isActive: Bool = true) {
+        self.id = id
+        self.name = name
+        self.role = role
+        self.phone = phone
+        self.preferredLanguage = preferredLanguage
+        self.isActive = isActive
+    }
+}
+
+@Model
+final class InvoiceRecord {
+    var id: UUID
+    var clientName: String
+    var horseName: String
+    var title: String
+    var amount: Double
+    var issuedDate: Date
+    var dueDate: Date
+    var isPaid: Bool
+    var notes: String
+
+    init(id: UUID = UUID(), clientName: String, horseName: String = "", title: String, amount: Double, issuedDate: Date = .now, dueDate: Date = .now, isPaid: Bool = false, notes: String = "") {
+        self.id = id
+        self.clientName = clientName
+        self.horseName = horseName
+        self.title = title
+        self.amount = amount
+        self.issuedDate = issuedDate
+        self.dueDate = dueDate
+        self.isPaid = isPaid
+        self.notes = notes
+    }
+}
+
+@Model
+final class BarnTask {
+    var id: UUID
+    var title: String
+    var horseName: String
+    var assignee: String
+    var dueDate: Date
+    var notes: String
+    var isCompleted: Bool
+
+    init(id: UUID = UUID(), title: String, horseName: String = "", assignee: String = "", dueDate: Date = .now, notes: String = "", isCompleted: Bool = false) {
+        self.id = id
+        self.title = title
+        self.horseName = horseName
+        self.assignee = assignee
+        self.dueDate = dueDate
+        self.notes = notes
+        self.isCompleted = isCompleted
+    }
+}
+
+struct EquiKeepOperationsView: View {
+    @Environment(\.modelContext) private var modelContext
+    @Query private var clients: [ClientProfile]
+    @Query private var staff: [StaffMember]
+    @Query private var invoices: [InvoiceRecord]
+    @Query private var tasks: [BarnTask]
+
+    @State private var showAddClient = false
+    @State private var showAddStaff = false
+    @State private var showAddInvoice = false
+    @State private var showAddTask = false
+
+    var body: some View {
+        NavigationStack {
+            List {
+                Section("Clients") {
+                    if clients.isEmpty { ContentUnavailableView("No clients yet", systemImage: "person.2") }
+                    ForEach(clients) { client in
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(client.name).font(.headline)
+                            if !client.email.isEmpty { Text(client.email).font(.caption).foregroundStyle(.secondary) }
+                        }
+                    }
+                    .onDelete { offsets in offsets.map { clients[$0] }.forEach(modelContext.delete) }
+                }
+
+                Section("Staff") {
+                    if staff.isEmpty { ContentUnavailableView("No staff yet", systemImage: "person.badge.key") }
+                    ForEach(staff) { member in
+                        HStack {
+                            VStack(alignment: .leading) {
+                                Text(member.name).font(.headline)
+                                Text(member.role).font(.caption).foregroundStyle(.secondary)
+                            }
+                            Spacer()
+                            Text(member.preferredLanguage).font(.caption2).foregroundStyle(.secondary)
+                        }
+                    }
+                    .onDelete { offsets in offsets.map { staff[$0] }.forEach(modelContext.delete) }
+                }
+
+                Section("Invoices") {
+                    if invoices.isEmpty { ContentUnavailableView("No invoices yet", systemImage: "doc.text") }
+                    ForEach(invoices) { invoice in
+                        HStack {
+                            VStack(alignment: .leading) {
+                                Text(invoice.title).font(.headline)
+                                Text(invoice.clientName + (invoice.horseName.isEmpty ? "" : " • " + invoice.horseName))
+                                    .font(.caption).foregroundStyle(.secondary)
+                            }
+                            Spacer()
+                            VStack(alignment: .trailing) {
+                                Text(invoice.amount, format: .currency(code: Locale.current.currency?.identifier ?? "USD"))
+                                Button(invoice.isPaid ? "Paid" : "Mark Paid") { invoice.isPaid.toggle() }
+                                    .buttonStyle(.borderless)
+                                    .font(.caption)
+                            }
+                        }
+                    }
+                    .onDelete { offsets in offsets.map { invoices[$0] }.forEach(modelContext.delete) }
+                }
+
+                Section("Tasks & collaboration") {
+                    if tasks.isEmpty { ContentUnavailableView("No tasks yet", systemImage: "checklist") }
+                    ForEach(tasks) { task in
+                        HStack {
+                            Button { task.isCompleted.toggle() } label: {
+                                Image(systemName: task.isCompleted ? "checkmark.circle.fill" : "circle")
+                            }
+                            .buttonStyle(.plain)
+                            VStack(alignment: .leading) {
+                                Text(task.title).strikethrough(task.isCompleted)
+                                if !task.assignee.isEmpty { Text(task.assignee).font(.caption).foregroundStyle(.secondary) }
+                            }
+                        }
+                    }
+                    .onDelete { offsets in offsets.map { tasks[$0] }.forEach(modelContext.delete) }
+                }
+            }
+            .navigationTitle("Operations")
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Menu {
+                        Button("Client", systemImage: "person.badge.plus") { showAddClient = true }
+                        Button("Staff member", systemImage: "person.crop.circle.badge.plus") { showAddStaff = true }
+                        Button("Invoice", systemImage: "doc.badge.plus") { showAddInvoice = true }
+                        Button("Task", systemImage: "checklist") { showAddTask = true }
+                    } label: { Image(systemName: "plus") }
+                }
+            }
+            .sheet(isPresented: $showAddClient) { AddClientSheet() }
+            .sheet(isPresented: $showAddStaff) { AddStaffSheet() }
+            .sheet(isPresented: $showAddInvoice) { AddInvoiceSheet() }
+            .sheet(isPresented: $showAddTask) { AddTaskSheet() }
+        }
+    }
+}
+
+private struct AddClientSheet: View {
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.modelContext) private var modelContext
+    @State private var name = ""
+    @State private var email = ""
+    @State private var phone = ""
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                TextField("Name", text: $name)
+                TextField("Email", text: $email).textContentType(.emailAddress)
+                TextField("Phone", text: $phone).textContentType(.telephoneNumber)
+            }
+            .navigationTitle("New Client")
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Save") { modelContext.insert(ClientProfile(name: name, email: email, phone: phone)); dismiss() }
+                        .disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                }
+            }
+        }
+    }
+}
+
+private struct AddStaffSheet: View {
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.modelContext) private var modelContext
+    @State private var name = ""
+    @State private var role = "Staff"
+    @State private var language = "English"
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                TextField("Name", text: $name)
+                TextField("Role", text: $role)
+                Picker("Language", selection: $language) {
+                    Text("English").tag("English")
+                    Text("Spanish").tag("Spanish")
+                }
+            }
+            .navigationTitle("New Staff Member")
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Save") { modelContext.insert(StaffMember(name: name, role: role, preferredLanguage: language)); dismiss() }
+                        .disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                }
+            }
+        }
+    }
+}
+
+private struct AddInvoiceSheet: View {
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.modelContext) private var modelContext
+    @State private var client = ""
+    @State private var horse = ""
+    @State private var title = ""
+    @State private var amount = 0.0
+    @State private var dueDate = Date.now
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                TextField("Client", text: $client)
+                TextField("Horse", text: $horse)
+                TextField("Description", text: $title)
+                TextField("Amount", value: $amount, format: .number).keyboardType(.decimalPad)
+                DatePicker("Due", selection: $dueDate, displayedComponents: .date)
+            }
+            .navigationTitle("New Invoice")
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Save") {
+                        modelContext.insert(InvoiceRecord(clientName: client, horseName: horse, title: title, amount: amount, dueDate: dueDate))
+                        dismiss()
+                    }
+                    .disabled(client.isEmpty || title.isEmpty || amount <= 0)
+                }
+            }
+        }
+    }
+}
+
+private struct AddTaskSheet: View {
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.modelContext) private var modelContext
+    @State private var title = ""
+    @State private var horse = ""
+    @State private var assignee = ""
+    @State private var dueDate = Date.now
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                TextField("Task", text: $title)
+                TextField("Horse", text: $horse)
+                TextField("Assignee", text: $assignee)
+                DatePicker("Due", selection: $dueDate)
+            }
+            .navigationTitle("New Task")
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Save") { modelContext.insert(BarnTask(title: title, horseName: horse, assignee: assignee, dueDate: dueDate)); dismiss() }
+                        .disabled(title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                }
+            }
+        }
+    }
+}
+
+struct EquiKeepAssistantView: View {
+    @Query private var horses: [Horse]
+    @Query private var careItems: [CareItem]
+    @Query private var events: [EventItem]
+    @Query private var invoices: [InvoiceRecord]
+
+    @State private var question = ""
+    @State private var answer = "Ask about horses, care due dates, today's schedule, or unpaid invoices."
+
+    var body: some View {
+        NavigationStack {
+            VStack(spacing: 16) {
+                ScrollView {
+                    Text(answer)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding()
+                        .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+                }
+
+                HStack {
+                    TextField("Ask EquiKeep…", text: $question)
+                        .textFieldStyle(.roundedBorder)
+                        .onSubmit(runQuery)
+                    Button(action: runQuery) { Image(systemName: "arrow.up.circle.fill").font(.title2) }
+                        .disabled(question.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                }
+            }
+            .padding()
+            .navigationTitle("EquiKeep Assistant")
+        }
+    }
+
+    private func runQuery() {
+        let q = question.lowercased()
+        let now = Date.now
+        let calendar = Calendar.current
+
+        if q.contains("unpaid") || q.contains("invoice") {
+            let open = invoices.filter { !$0.isPaid }
+            let total = open.reduce(0) { $0 + $1.amount }
+            answer = open.isEmpty
+                ? "There are no unpaid invoices."
+                : "\(open.count) unpaid invoice(s), totaling \(total.formatted(.currency(code: Locale.current.currency?.identifier ?? "USD")))."
+        } else if q.contains("today") || q.contains("schedule") {
+            let today = events.filter { calendar.isDate($0.startDate, inSameDayAs: now) }
+            answer = today.isEmpty ? "Nothing is scheduled for today." : today.map { "• \($0.title) — \($0.startDate.formatted(date: .omitted, time: .shortened))" }.joined(separator: "\n")
+        } else if q.contains("due") || q.contains("care") {
+            let upcoming = careItems.filter { item in
+                guard let due = item.nextDue else { return false }
+                return due <= calendar.date(byAdding: .day, value: 14, to: now) ?? now
+            }
+            answer = upcoming.isEmpty ? "No care items are due in the next 14 days." : upcoming.map { "• \($0.title): \($0.nextDue?.formatted(date: .abbreviated, time: .omitted) ?? "No date")" }.joined(separator: "\n")
+        } else if q.contains("horse") {
+            answer = horses.isEmpty ? "No horses have been added yet." : "You have \(horses.count) horse(s): " + horses.map(\.name).sorted().joined(separator: ", ") + "."
+        } else {
+            answer = "I can currently answer questions about horses, upcoming care, today's schedule, and unpaid invoices. This local assistant is designed so a secure AI service can be added later without exposing your SwiftData store directly."
+        }
+        question = ""
+    }
+}
