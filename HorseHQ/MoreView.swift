@@ -1844,7 +1844,7 @@ private struct BarnShareView: View {
         let expiringDocs = documents.filter { $0.horse?.id == horse.id && ($0.expiryDate ?? .distantFuture) <= soon }
 
         var lines: [String] = []
-        lines.append("HorseHQ Barn Share")
+        lines.append("EquiKeep Barn Share")
         lines.append("Horse: \(horse.name)")
         lines.append("")
         lines.append("Care due (14d): \(dueCare.count)")
@@ -2550,7 +2550,7 @@ private struct AboutCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("HorseHQ")
+            Text("EquiKeep")
                 .font(.headline)
 
             Text(versionString)
@@ -2575,7 +2575,7 @@ private struct AboutCard: View {
     private func copyDiagnostics() {
         #if canImport(UIKit)
         let text = """
-        HorseHQ diagnostics
+        EquiKeep diagnostics
         Version: \(versionString)
         iOS: \(UIDevice.current.systemVersion)
         Device: \(UIDevice.current.model)
