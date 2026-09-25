@@ -1,4 +1,4 @@
-"HorseHQ" = "HorseHQ";
+"HorseHQ" = "EquiKeep";
 "Today" = "今日";
 "Horses" = "馬";
 "Calendar" = "カレンダー";
@@ -131,5 +131,5 @@
 "Notifications disabled in app." = "アプリ内で通知がオフです。";
 "Notification permission is denied. Enable it in iOS Settings." = "通知権限が拒否されています。iOS設定で有効にしてください。";
 "Notifications are enabled." = "通知は有効です。";
-"HorseHQ reminder test" = "HorseHQ 通知テスト";
+"HorseHQ reminder test" = "EquiKeep reminder test";
 "Notifications are working." = "通知は正常に動作しています。";
