@@ -2441,7 +2441,7 @@ private enum IncidentReportPDF {
         }
 
         let url = FileManager.default.temporaryDirectory
-            .appendingPathComponent("HorseHQ-Incident-\(Int(Date().timeIntervalSince1970)).pdf")
+            .appendingPathComponent("EquiKeep-Incident-\(Int(Date().timeIntervalSince1970)).pdf")
         try data.write(to: url, options: Data.WritingOptions.atomic)
         return url
         #else
