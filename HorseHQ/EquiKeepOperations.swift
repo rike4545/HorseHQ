@@ -124,6 +124,9 @@ struct EquiKeepOperationsView: View {
                             VStack(alignment: .leading) {
                                 Text(member.name).font(.headline)
                                 Text(member.role).font(.caption).foregroundStyle(.secondary)
+                                Text(member.permissionSummary)
+                                    .font(.caption2)
+                                    .foregroundStyle(.tertiary)
                             }
                             Spacer()
                             Text(member.preferredLanguage).font(.caption2).foregroundStyle(.secondary)
@@ -219,14 +222,21 @@ private struct AddStaffSheet: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var modelContext
     @State private var name = ""
-    @State private var role = "Staff"
+    @State private var role = EquiKeepStaffRole.groom
     @State private var language = "English"
 
     var body: some View {
         NavigationStack {
             Form {
                 TextField("Name", text: $name)
-                TextField("Role", text: $role)
+                Picker("Role", selection: $role) {
+                    ForEach(EquiKeepStaffRole.allCases) { item in
+                        Text(item.rawValue).tag(item)
+                    }
+                }
+                Text(role.permissionSummary)
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
                 Picker("Language", selection: $language) {
                     Text("English").tag("English")
                     Text("Spanish").tag("Spanish")
@@ -236,7 +246,7 @@ private struct AddStaffSheet: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Save") { modelContext.insert(StaffMember(name: name, role: role, preferredLanguage: language)); dismiss() }
+                    Button("Save") { modelContext.insert(StaffMember(name: name, role: role.rawValue, preferredLanguage: language)); dismiss() }
                         .disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                 }
             }
