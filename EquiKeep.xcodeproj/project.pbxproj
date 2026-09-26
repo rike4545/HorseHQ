@@ -177,17 +177,17 @@
 			attributes = {
 				BuildIndependentTargetsInParallel = 1;
 				LastSwiftUpdateCheck = 2620;
-				LastUpgradeCheck = 2640;
+				LastUpgradeCheck = 2700;
 				TargetAttributes = {
 					9301D3D52F0B7E3E00D0D1A9 = {
-						CreatedOnToolsVersion = 26.2;
+						CreatedOnToolsVersion = 27.0;
 					};
 					9301D3E22F0B7E4000D0D1A9 = {
-						CreatedOnToolsVersion = 26.2;
+						CreatedOnToolsVersion = 27.0;
 						TestTargetID = 9301D3D52F0B7E3E00D0D1A9;
 					};
 					9301D3EC2F0B7E4000D0D1A9 = {
-						CreatedOnToolsVersion = 26.2;
+						CreatedOnToolsVersion = 27.0;
 						TestTargetID = 9301D3D52F0B7E3E00D0D1A9;
 					};
 				};
@@ -202,6 +202,7 @@
 				"zh-Hans",
 				"zh-Hant",
 				"fr-BE",
+				es,
 			);
 			mainGroup = 9301D3CD2F0B7E3E00D0D1A9;
 			minimizedProjectReferenceProxies = 1;
