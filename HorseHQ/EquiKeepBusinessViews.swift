@@ -77,7 +77,7 @@ struct CareHistoryView: View {
                     }
 
                     if let due = entry.nextDueDate {
-                        Label("Next due (due.formatted(date: .abbreviated, time: .omitted))", systemImage: "calendar.badge.clock")
+                        Label("Next due \(due.formatted(date: .abbreviated, time: .omitted))", systemImage: "calendar.badge.clock")
                             .font(.caption)
                     }
 
