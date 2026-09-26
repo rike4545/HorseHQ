@@ -40,7 +40,11 @@ struct EquiKeepApp: App {
             ClientProfile.self,
             StaffMember.self,
             InvoiceRecord.self,
-            BarnTask.self
+            BarnTask.self,
+            CareHistoryEntry.self,
+            BillingRule.self,
+            BarnLocation.self,
+            CollaborationNote.self
         ])
         let config = ModelConfiguration(schema: schema, isStoredInMemoryOnly: false)
         do {
