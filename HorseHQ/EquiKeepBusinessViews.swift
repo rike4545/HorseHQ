@@ -179,6 +179,12 @@ struct RecurringBillingView: View {
     var body: some View {
         List {
             Section {
+                NavigationLink {
+                    CalendarBillingView()
+                } label: {
+                    Label("Calendar-based charges", systemImage: "calendar.badge.plus")
+                }
+
                 Button("Run due billing", systemImage: "play.circle") {
                     generatedCount = EquiKeepBillingEngine.runDueRules(rules: rules, in: modelContext)
                 }
@@ -494,6 +500,199 @@ private struct AddCollaborationNoteSheet: View {
                         dismiss()
                     }
                     .disabled(title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                }
+            }
+        }
+    }
+}
+
+
+struct CalendarBillingView: View {
+    @Environment(\.modelContext) private var modelContext
+    @Query private var events: [EventItem]
+    @Query private var links: [HorseClientLink]
+    @Query private var rates: [ServiceRate]
+    @Query private var markers: [BilledEventMarker]
+
+    @State private var showLink = false
+    @State private var showRate = false
+    @State private var generatedCount: Int?
+
+    var body: some View {
+        List {
+            Section {
+                Button("Generate invoices from schedule", systemImage: "doc.badge.plus") {
+                    generatedCount = EquiKeepCalendarBillingEngine.generateInvoices(
+                        events: events,
+                        links: links,
+                        rates: rates,
+                        billedMarkers: markers,
+                        in: modelContext
+                    )
+                }
+                .disabled(events.isEmpty || links.isEmpty || rates.isEmpty)
+
+                if let generatedCount {
+                    Text(generatedCount == 0 ? "No unbilled matching events were found." : "Generated \(generatedCount) invoice(s) from the schedule.")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                }
+            }
+
+            Section("Horse to client") {
+                ForEach(links) { link in
+                    HStack {
+                        Text(link.horseName)
+                        Spacer()
+                        Text(link.clientName)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+                .onDelete { offsets in
+                    offsets.map { links[$0] }.forEach(modelContext.delete)
+                }
+
+                Button("Link horse to client", systemImage: "link") {
+                    showLink = true
+                }
+            }
+
+            Section("Service rates") {
+                ForEach(rates) { rate in
+                    VStack(alignment: .leading, spacing: 4) {
+                        HStack {
+                            Text(rate.title).font(.headline)
+                            Spacer()
+                            Text(rate.amount, format: .currency(code: Locale.current.currency?.identifier ?? "USD"))
+                        }
+                        Text("Event type: \(rate.eventTypeRaw)")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                    .opacity(rate.isActive ? 1 : 0.55)
+                    .swipeActions {
+                        Button(rate.isActive ? "Pause" : "Resume") {
+                            rate.isActive.toggle()
+                        }
+                    }
+                }
+                .onDelete { offsets in
+                    offsets.map { rates[$0] }.forEach(modelContext.delete)
+                }
+
+                Button("Add service rate", systemImage: "plus") {
+                    showRate = true
+                }
+            }
+
+            Section("Protection") {
+                Text("\(markers.count) scheduled event(s) have billing ledger entries, preventing duplicate invoicing.")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .navigationTitle("Calendar Billing")
+        .sheet(isPresented: $showLink) {
+            AddHorseClientLinkSheet()
+        }
+        .sheet(isPresented: $showRate) {
+            AddServiceRateSheet()
+        }
+    }
+}
+
+private struct AddHorseClientLinkSheet: View {
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.modelContext) private var modelContext
+    @Query(sort: \Horse.name) private var horses: [Horse]
+    @Query(sort: \ClientProfile.name) private var clients: [ClientProfile]
+
+    @State private var horseName = ""
+    @State private var clientName = ""
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                if horses.isEmpty {
+                    Text("Add a horse first.")
+                } else {
+                    Picker("Horse", selection: $horseName) {
+                        Text("Select…").tag("")
+                        ForEach(horses) { horse in
+                            Text(horse.name).tag(horse.name)
+                        }
+                    }
+                }
+
+                if clients.isEmpty {
+                    Text("Add a client first.")
+                } else {
+                    Picker("Client", selection: $clientName) {
+                        Text("Select…").tag("")
+                        ForEach(clients) { client in
+                            Text(client.name).tag(client.name)
+                        }
+                    }
+                }
+            }
+            .navigationTitle("Horse & Client")
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancel") { dismiss() }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Save") {
+                        modelContext.insert(HorseClientLink(horseName: horseName, clientName: clientName))
+                        dismiss()
+                    }
+                    .disabled(horseName.isEmpty || clientName.isEmpty)
+                }
+            }
+        }
+    }
+}
+
+private struct AddServiceRateSheet: View {
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.modelContext) private var modelContext
+    @Query private var events: [EventItem]
+
+    @State private var eventTypeRaw = ""
+    @State private var title = ""
+    @State private var amount = 0.0
+
+    private var eventTypes: [String] {
+        Array(Set(events.map(\.typeRaw))).sorted()
+    }
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                if eventTypes.isEmpty {
+                    TextField("Event type", text: $eventTypeRaw)
+                } else {
+                    Picker("Event type", selection: $eventTypeRaw) {
+                        Text("Select…").tag("")
+                        ForEach(eventTypes, id: \.self) { type in
+                            Text(type).tag(type)
+                        }
+                    }
+                }
+                TextField("Invoice description", text: $title)
+                TextField("Amount", value: $amount, format: .number)
+                    .keyboardType(.decimalPad)
+            }
+            .navigationTitle("Service Rate")
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancel") { dismiss() }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Save") {
+                        modelContext.insert(ServiceRate(eventTypeRaw: eventTypeRaw, title: title, amount: amount))
+                        dismiss()
+                    }
+                    .disabled(eventTypeRaw.isEmpty || title.isEmpty || amount <= 0)
                 }
             }
         }
