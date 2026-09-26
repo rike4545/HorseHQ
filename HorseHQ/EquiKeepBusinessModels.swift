@@ -203,3 +203,90 @@ enum EquiKeepBillingEngine {
         return generated
     }
 }
+
+
+@Model
+final class HorseClientLink {
+    var id: UUID
+    var horseName: String
+    var clientName: String
+
+    init(id: UUID = UUID(), horseName: String, clientName: String) {
+        self.id = id
+        self.horseName = horseName
+        self.clientName = clientName
+    }
+}
+
+@Model
+final class ServiceRate {
+    var id: UUID
+    var eventTypeRaw: String
+    var title: String
+    var amount: Double
+    var isActive: Bool
+
+    init(id: UUID = UUID(), eventTypeRaw: String, title: String, amount: Double, isActive: Bool = true) {
+        self.id = id
+        self.eventTypeRaw = eventTypeRaw
+        self.title = title
+        self.amount = amount
+        self.isActive = isActive
+    }
+}
+
+@Model
+final class BilledEventMarker {
+    var id: UUID
+    var eventID: UUID
+    var invoiceID: UUID
+    var billedAt: Date
+
+    init(id: UUID = UUID(), eventID: UUID, invoiceID: UUID, billedAt: Date = .now) {
+        self.id = id
+        self.eventID = eventID
+        self.invoiceID = invoiceID
+        self.billedAt = billedAt
+    }
+}
+
+@MainActor
+enum EquiKeepCalendarBillingEngine {
+    static func generateInvoices(
+        events: [EventItem],
+        links: [HorseClientLink],
+        rates: [ServiceRate],
+        billedMarkers: [BilledEventMarker],
+        in context: ModelContext,
+        through now: Date = .now
+    ) -> Int {
+        let alreadyBilled = Set(billedMarkers.map(\.eventID))
+        var generated = 0
+
+        for event in events where event.startDate <= now && !alreadyBilled.contains(event.id) {
+            guard let horseName = event.horse?.name, !horseName.isEmpty else { continue }
+            guard let link = links.first(where: { $0.horseName.caseInsensitiveCompare(horseName) == .orderedSame }) else { continue }
+            guard let rate = rates.first(where: {
+                $0.isActive && $0.eventTypeRaw.caseInsensitiveCompare(event.typeRaw) == .orderedSame
+            }) else { continue }
+
+            let invoice = InvoiceRecord(
+                clientName: link.clientName,
+                horseName: horseName,
+                title: rate.title.isEmpty ? event.title : rate.title,
+                amount: rate.amount,
+                issuedDate: now,
+                dueDate: Calendar.current.date(byAdding: .day, value: 15, to: now) ?? now,
+                notes: "Generated from scheduled event: \(event.title)"
+            )
+            context.insert(invoice)
+            context.insert(BilledEventMarker(eventID: event.id, invoiceID: invoice.id, billedAt: now))
+            generated += 1
+        }
+
+        if context.hasChanges {
+            try? context.save()
+        }
+        return generated
+    }
+}
