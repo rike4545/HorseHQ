@@ -98,6 +98,14 @@ struct EquiKeepOperationsView: View {
     var body: some View {
         NavigationStack {
             List {
+                Section("Business tools") {
+                    NavigationLink {
+                        EquiKeepBusinessHubView()
+                    } label: {
+                        Label("Barn management", systemImage: "building.2.crop.circle")
+                    }
+                }
+
                 Section("Clients") {
                     if clients.isEmpty { ContentUnavailableView("No clients yet", systemImage: "person.2") }
                     ForEach(clients) { client in
