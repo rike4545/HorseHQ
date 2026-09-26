@@ -44,7 +44,10 @@ struct EquiKeepApp: App {
             CareHistoryEntry.self,
             BillingRule.self,
             BarnLocation.self,
-            CollaborationNote.self
+            CollaborationNote.self,
+            HorseClientLink.self,
+            ServiceRate.self,
+            BilledEventMarker.self
         ])
         let config = ModelConfiguration(schema: schema, isStoredInMemoryOnly: false)
         do {
