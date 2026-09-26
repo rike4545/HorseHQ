@@ -2945,7 +2945,7 @@ private struct ExportCenterView: View {
 
         let data = try encoder().encode(backup)
         let url = FileManager.default.temporaryDirectory
-            .appendingPathComponent("HorseHQ-Backup-\(Int(Date().timeIntervalSince1970)).json")
+            .appendingPathComponent("EquiKeep-Backup-\(Int(Date().timeIntervalSince1970)).json")
 
         // Fixes: Cannot infer contextual base in reference to member 'atomic'
         try data.write(to: url, options: Data.WritingOptions.atomic)
@@ -3189,7 +3189,7 @@ private struct ExportCenterView: View {
         lines.append("Generated: \(Date().formatted(date: .abbreviated, time: .shortened))")
 
         return try HQPDF.makePDF(
-            filename: "HorseHQ-VetSummary-\(horse.name.replacingOccurrences(of: " ", with: "_"))",
+            filename: "EquiKeep-VetSummary-\(horse.name.replacingOccurrences(of: " ", with: "_"))",
             title: "Vet Summary",
             lines: lines
         )
@@ -3300,7 +3300,7 @@ private struct EmergencyCardView: View {
         ].filter { !$0.isEmpty }
 
         return try HQPDF.makePDF(
-            filename: "HorseHQ-EmergencyCard",
+            filename: "EquiKeep-EmergencyCard",
             title: "Emergency Card",
             lines: lines
         )
