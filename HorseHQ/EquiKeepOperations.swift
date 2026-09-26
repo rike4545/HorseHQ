@@ -327,6 +327,7 @@ struct EquiKeepAssistantView: View {
     @State private var question = ""
     @State private var answer = "Ask about horses, care, today's schedule, invoices, billing, or barn notes."
     @State private var isThinking = false
+    @State private var aiStatus = EquiKeepFoundationAssistant.currentStatus()
 
     var body: some View {
         NavigationStack {
@@ -339,6 +340,10 @@ struct EquiKeepAssistantView: View {
                         )
                         .font(.caption)
                         .foregroundStyle(.secondary)
+
+                        Text(aiStatus)
+                            .font(.caption2)
+                            .foregroundStyle(.secondary)
 
                         Text(answer)
                             .frame(maxWidth: .infinity, alignment: .leading)
@@ -375,12 +380,13 @@ struct EquiKeepAssistantView: View {
 
         let snapshot = makeSnapshot()
         Task {
-            let modelAnswer = await EquiKeepFoundationAssistant.answer(
+            let result = await EquiKeepFoundationAssistant.answer(
                 question: submitted,
                 snapshot: snapshot
             )
 
-            answer = modelAnswer ?? localAnswer(for: submitted)
+            aiStatus = result.status
+            answer = result.text ?? localAnswer(for: submitted)
             isThinking = false
         }
     }
