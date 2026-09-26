@@ -89,6 +89,7 @@ enum AppLocaleRegion: String, CaseIterable, Identifiable {
     case japan
     case taiwan
     case belgium
+    case spain
 
     var id: String { rawValue }
 
@@ -106,6 +107,8 @@ enum AppLocaleRegion: String, CaseIterable, Identifiable {
             return NSLocalizedString("Taiwan", comment: "Locale region option")
         case .belgium:
             return NSLocalizedString("Belgium", comment: "Locale region option")
+        case .spain:
+            return NSLocalizedString("Spain", comment: "Locale region option")
         }
     }
 
@@ -123,6 +126,8 @@ enum AppLocaleRegion: String, CaseIterable, Identifiable {
             return Locale(identifier: "zh_Hant_TW")
         case .belgium:
             return Locale(identifier: "fr_BE")
+        case .spain:
+            return Locale(identifier: "es_ES")
         }
     }
 }
