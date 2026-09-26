@@ -419,7 +419,7 @@
 				ENABLE_PREVIEWS = YES;
 				ENABLE_USER_SELECTED_FILES = readonly;
 				GENERATE_INFOPLIST_FILE = NO;
-				INFOPLIST_FILE = "HorseHQ-Info.plist";
+				INFOPLIST_FILE = "EquiKeep-Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = EquiKeep;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
 				IPHONEOS_DEPLOYMENT_TARGET = 26.2;
@@ -459,7 +459,7 @@
 				ENABLE_PREVIEWS = YES;
 				ENABLE_USER_SELECTED_FILES = readonly;
 				GENERATE_INFOPLIST_FILE = NO;
-				INFOPLIST_FILE = "HorseHQ-Info.plist";
+				INFOPLIST_FILE = "EquiKeep-Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = EquiKeep;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
 				IPHONEOS_DEPLOYMENT_TARGET = 26.2;
