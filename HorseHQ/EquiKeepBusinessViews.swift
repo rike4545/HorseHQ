@@ -457,7 +457,7 @@ private struct AddCollaborationNoteSheet: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var modelContext
     @State private var title = ""
-    @State private var body = ""
+    @State private var noteBody = ""
     @State private var relatedType = "Horse"
     @State private var relatedName = ""
     @State private var author = ""
@@ -467,7 +467,7 @@ private struct AddCollaborationNoteSheet: View {
         NavigationStack {
             Form {
                 TextField("Title", text: $title)
-                TextField("Note", text: $body, axis: .vertical)
+                TextField("Note", text: $noteBody, axis: .vertical)
                     .lineLimit(3...8)
                 Picker("Related to", selection: $relatedType) {
                     Text("Horse").tag("Horse")
@@ -490,7 +490,7 @@ private struct AddCollaborationNoteSheet: View {
                         modelContext.insert(
                             CollaborationNote(
                                 title: title,
-                                body: body,
+                                body: noteBody,
                                 relatedType: relatedType,
                                 relatedName: relatedName,
                                 author: author,
