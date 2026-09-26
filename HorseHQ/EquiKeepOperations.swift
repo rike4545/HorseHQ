@@ -310,26 +310,45 @@ struct EquiKeepAssistantView: View {
     @Query private var careItems: [CareItem]
     @Query private var events: [EventItem]
     @Query private var invoices: [InvoiceRecord]
+    @Query private var careHistory: [CareHistoryEntry]
+    @Query private var billingRules: [BillingRule]
+    @Query private var collaborationNotes: [CollaborationNote]
 
     @State private var question = ""
-    @State private var answer = "Ask about horses, care due dates, today's schedule, or unpaid invoices."
+    @State private var answer = "Ask about horses, care, today's schedule, invoices, billing, or barn notes."
+    @State private var isThinking = false
 
     var body: some View {
         NavigationStack {
             VStack(spacing: 16) {
                 ScrollView {
-                    Text(answer)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding()
-                        .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+                    VStack(alignment: .leading, spacing: 10) {
+                        Label(
+                            isThinking ? "EquiKeep is thinking…" : "Barn-aware assistant",
+                            systemImage: isThinking ? "sparkles" : "checkmark.shield"
+                        )
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+
+                        Text(answer)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .textSelection(.enabled)
+                    }
+                    .padding()
+                    .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
                 }
 
                 HStack {
                     TextField("Ask EquiKeep…", text: $question)
                         .textFieldStyle(.roundedBorder)
-                        .onSubmit(runQuery)
-                    Button(action: runQuery) { Image(systemName: "arrow.up.circle.fill").font(.title2) }
-                        .disabled(question.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                        .submitLabel(.send)
+                        .onSubmit(submitQuestion)
+
+                    Button(action: submitQuestion) {
+                        Image(systemName: "arrow.up.circle.fill")
+                            .font(.title2)
+                    }
+                    .disabled(question.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || isThinking)
                 }
             }
             .padding()
@@ -337,7 +356,69 @@ struct EquiKeepAssistantView: View {
         }
     }
 
-    private func runQuery() {
+    private func submitQuestion() {
+        let submitted = question.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !submitted.isEmpty, !isThinking else { return }
+
+        question = ""
+        isThinking = true
+
+        let snapshot = makeSnapshot()
+        Task {
+            let modelAnswer = await EquiKeepFoundationAssistant.answer(
+                question: submitted,
+                snapshot: snapshot
+            )
+
+            answer = modelAnswer ?? localAnswer(for: submitted)
+            isThinking = false
+        }
+    }
+
+    private func makeSnapshot() -> EquiKeepAssistantSnapshot {
+        let now = Date.now
+        let calendar = Calendar.current
+        let horizon = calendar.date(byAdding: .day, value: 30, to: now) ?? now
+
+        let todayEvents = events
+            .filter { calendar.isDate($0.startDate, inSameDayAs: now) }
+            .map { "\($0.title) at \($0.startDate.formatted(date: .omitted, time: .shortened)); location: \($0.location)" }
+
+        let upcomingCare = careItems
+            .filter { item in
+                guard let due = item.nextDue else { return false }
+                return due >= calendar.startOfDay(for: now) && due <= horizon
+            }
+            .map { "\($0.title); due \($0.nextDue?.formatted(date: .abbreviated, time: .omitted) ?? "unknown")" }
+
+        let careHistoryLines = careHistory.map {
+            "\($0.horseName): \($0.category.rawValue) on \($0.performedDate.formatted(date: .abbreviated, time: .omitted)); next due \($0.nextDueDate?.formatted(date: .abbreviated, time: .omitted) ?? "none"); provider \($0.provider)"
+        }
+
+        let unpaid = invoices.filter { !$0.isPaid }.map {
+            "\($0.clientName): \($0.title) \($0.amount.formatted(.currency(code: Locale.current.currency?.identifier ?? "USD"))); due \($0.dueDate.formatted(date: .abbreviated, time: .omitted))"
+        }
+
+        let recurring = billingRules.filter(\.isActive).map {
+            "\($0.clientName): \($0.title) \($0.amount.formatted(.currency(code: Locale.current.currency?.identifier ?? "USD"))) \($0.cadence.rawValue); next \($0.nextRunDate.formatted(date: .abbreviated, time: .omitted))"
+        }
+
+        let notes = collaborationNotes.map {
+            "\($0.title); \($0.relatedType) \($0.relatedName); \($0.body)"
+        }
+
+        return EquiKeepAssistantSnapshot(
+            horses: horses.map { "\($0.name); breed \($0.breed); barn name \($0.barnName)" },
+            todayEvents: todayEvents,
+            upcomingCare: upcomingCare,
+            careHistory: careHistoryLines,
+            unpaidInvoices: unpaid,
+            recurringBilling: recurring,
+            collaborationNotes: notes
+        )
+    }
+
+    private func localAnswer(for question: String) -> String {
         let q = question.lowercased()
         let now = Date.now
         let calendar = Calendar.current
@@ -345,23 +426,47 @@ struct EquiKeepAssistantView: View {
         if q.contains("unpaid") || q.contains("invoice") {
             let open = invoices.filter { !$0.isPaid }
             let total = open.reduce(0) { $0 + $1.amount }
-            answer = open.isEmpty
+            return open.isEmpty
                 ? "There are no unpaid invoices."
                 : "\(open.count) unpaid invoice(s), totaling \(total.formatted(.currency(code: Locale.current.currency?.identifier ?? "USD")))."
-        } else if q.contains("today") || q.contains("schedule") {
+        }
+
+        if q.contains("billing") || q.contains("recurring") {
+            let active = billingRules.filter(\.isActive)
+            return active.isEmpty
+                ? "There are no active recurring billing rules."
+                : "\(active.count) recurring billing rule(s) are active."
+        }
+
+        if q.contains("today") || q.contains("schedule") {
             let today = events.filter { calendar.isDate($0.startDate, inSameDayAs: now) }
-            answer = today.isEmpty ? "Nothing is scheduled for today." : today.map { "• \($0.title) — \($0.startDate.formatted(date: .omitted, time: .shortened))" }.joined(separator: "\n")
-        } else if q.contains("due") || q.contains("care") {
+            return today.isEmpty
+                ? "Nothing is scheduled for today."
+                : today.map { "• \($0.title) — \($0.startDate.formatted(date: .omitted, time: .shortened))" }.joined(separator: "\n")
+        }
+
+        if q.contains("due") || q.contains("care") {
             let upcoming = careItems.filter { item in
                 guard let due = item.nextDue else { return false }
                 return due <= calendar.date(byAdding: .day, value: 14, to: now) ?? now
             }
-            answer = upcoming.isEmpty ? "No care items are due in the next 14 days." : upcoming.map { "• \($0.title): \($0.nextDue?.formatted(date: .abbreviated, time: .omitted) ?? "No date")" }.joined(separator: "\n")
-        } else if q.contains("horse") {
-            answer = horses.isEmpty ? "No horses have been added yet." : "You have \(horses.count) horse(s): " + horses.map(\.name).sorted().joined(separator: ", ") + "."
-        } else {
-            answer = "I can currently answer questions about horses, upcoming care, today's schedule, and unpaid invoices. This local assistant is designed so a secure AI service can be added later without exposing your SwiftData store directly."
+            return upcoming.isEmpty
+                ? "No care items are due in the next 14 days."
+                : upcoming.map { "• \($0.title): \($0.nextDue?.formatted(date: .abbreviated, time: .omitted) ?? "No date")" }.joined(separator: "\n")
         }
-        question = ""
+
+        if q.contains("horse") {
+            return horses.isEmpty
+                ? "No horses have been added yet."
+                : "You have \(horses.count) horse(s): " + horses.map(\.name).sorted().joined(separator: ", ") + "."
+        }
+
+        if q.contains("note") {
+            return collaborationNotes.isEmpty
+                ? "There are no collaboration notes yet."
+                : "\(collaborationNotes.count) collaboration note(s) are stored."
+        }
+
+        return "Apple Intelligence isn't available for this request right now. I can still answer direct questions about horses, upcoming care, today's schedule, invoices, recurring billing, and barn notes."
     }
 }
