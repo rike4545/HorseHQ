@@ -570,9 +570,9 @@ struct AddCareItemView: View {
                 .magicalListStyle()
                 .navigationTitle(itemToEdit == nil ? "Add Care" : "Edit Care")
                 .toolbar {
-                    ToolbarItem(placement: .topBarLeading) { Button("Cancel") { dismiss() } }
+                    ToolbarItem(placement: .topBarLeading) { Button("Cancel", systemImage: "xmark") { dismiss() } }
                     ToolbarItem(placement: .topBarTrailing) {
-                        Button("Save") { save() }
+                        Button("Save", systemImage: "checkmark") { save() }
                             .disabled(title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                     }
                 }
@@ -780,7 +780,7 @@ struct HorseHealthTab: View {
             }
             ToolbarItemGroup(placement: .bottomBar) {
                 if editMode?.wrappedValue == .active {
-                    Button("Delete") { bulkDeleteHealth() }
+                    Button("Delete", systemImage: "trash") { bulkDeleteHealth() }
                         .disabled(selection.isEmpty)
                         .tint(.red)
                 }
@@ -840,9 +840,9 @@ struct AddHealthRecordView: View {
                 .magicalListStyle()
                 .navigationTitle(recordToEdit == nil ? "Add Health" : "Edit Health")
                 .toolbar {
-                    ToolbarItem(placement: .topBarLeading) { Button("Cancel") { dismiss() } }
+                    ToolbarItem(placement: .topBarLeading) { Button("Cancel", systemImage: "xmark") { dismiss() } }
                     ToolbarItem(placement: .topBarTrailing) {
-                        Button("Save") { save() }
+                        Button("Save", systemImage: "checkmark") { save() }
                             .disabled(title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                     }
                 }
@@ -1007,7 +1007,7 @@ struct HorseRidesTab: View {
             }
             ToolbarItemGroup(placement: .bottomBar) {
                 if editMode?.wrappedValue == .active {
-                    Button("Delete") { bulkDeleteRides() }
+                    Button("Delete", systemImage: "trash") { bulkDeleteRides() }
                         .disabled(selection.isEmpty)
                         .tint(.red)
                 }
@@ -1063,9 +1063,9 @@ struct AddRideView: View {
                 .magicalListStyle()
                 .navigationTitle(rideToEdit == nil ? "Add Ride" : "Edit Ride")
                 .toolbar {
-                    ToolbarItem(placement: .topBarLeading) { Button("Cancel") { dismiss() } }
+                    ToolbarItem(placement: .topBarLeading) { Button("Cancel", systemImage: "xmark") { dismiss() } }
                     ToolbarItem(placement: .topBarTrailing) {
-                        Button("Save") { save() }
+                        Button("Save", systemImage: "checkmark") { save() }
                             .disabled(discipline.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                     }
                 }
@@ -1266,7 +1266,7 @@ struct HorseExpensesTab: View {
             }
             ToolbarItemGroup(placement: .bottomBar) {
                 if editMode?.wrappedValue == .active {
-                    Button("Delete") { bulkDeleteExpenses() }
+                    Button("Delete", systemImage: "trash") { bulkDeleteExpenses() }
                         .disabled(selection.isEmpty)
                         .tint(.red)
                 }
@@ -1345,9 +1345,9 @@ struct AddExpenseView: View {
                 .magicalListStyle()
                 .navigationTitle(expenseToEdit == nil ? "Add Expense" : "Edit Expense")
                 .toolbar {
-                    ToolbarItem(placement: .topBarLeading) { Button("Cancel") { dismiss() } }
+                    ToolbarItem(placement: .topBarLeading) { Button("Cancel", systemImage: "xmark") { dismiss() } }
                     ToolbarItem(placement: .topBarTrailing) {
-                        Button("Save") { save() }
+                        Button("Save", systemImage: "checkmark") { save() }
                             .disabled(parsedAmount <= 0)
                     }
                 }
@@ -1570,7 +1570,7 @@ struct HorseDocsTab: View {
             }
             ToolbarItemGroup(placement: .bottomBar) {
                 if editMode?.wrappedValue == .active {
-                    Button("Delete") { bulkDeleteDocs() }
+                    Button("Delete", systemImage: "trash") { bulkDeleteDocs() }
                         .disabled(selection.isEmpty)
                         .tint(.red)
                 }
@@ -1702,9 +1702,9 @@ struct AddDocumentView: View {
                 .magicalListStyle()
                 .navigationTitle(documentToEdit == nil ? "Add Document" : "Edit Document")
                 .toolbar {
-                    ToolbarItem(placement: .topBarLeading) { Button("Cancel") { dismiss() } }
+                    ToolbarItem(placement: .topBarLeading) { Button("Cancel", systemImage: "xmark") { dismiss() } }
                     ToolbarItem(placement: .topBarTrailing) {
-                        Button("Save") { save() }
+                        Button("Save", systemImage: "checkmark") { save() }
                             .disabled(title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || (documentToEdit == nil && pickedURL == nil))
                     }
                 }
@@ -1955,7 +1955,7 @@ struct HorseContactsTab: View {
             }
             ToolbarItemGroup(placement: .bottomBar) {
                 if editMode?.wrappedValue == .active {
-                    Button("Delete") { bulkDeleteContacts() }
+                    Button("Delete", systemImage: "trash") { bulkDeleteContacts() }
                         .disabled(selection.isEmpty)
                         .tint(.red)
                 }
@@ -2013,9 +2013,9 @@ struct AddContactView: View {
                 .magicalListStyle()
                 .navigationTitle(contactToEdit == nil ? "Add Contact" : "Edit Contact")
                 .toolbar {
-                    ToolbarItem(placement: .topBarLeading) { Button("Cancel") { dismiss() } }
+                    ToolbarItem(placement: .topBarLeading) { Button("Cancel", systemImage: "xmark") { dismiss() } }
                     ToolbarItem(placement: .topBarTrailing) {
-                        Button("Save") { save() }
+                        Button("Save", systemImage: "checkmark") { save() }
                             .disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                     }
                 }
@@ -2118,9 +2118,9 @@ private struct AddHorseEventView: View {
                 .magicalListStyle()
                 .navigationTitle("Add Event")
                 .toolbar {
-                    ToolbarItem(placement: .topBarLeading) { Button("Cancel") { dismiss() } }
+                    ToolbarItem(placement: .topBarLeading) { Button("Cancel", systemImage: "xmark") { dismiss() } }
                     ToolbarItem(placement: .topBarTrailing) {
-                        Button("Save") { save() }
+                        Button("Save", systemImage: "checkmark") { save() }
                             .disabled(title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                     }
                 }
