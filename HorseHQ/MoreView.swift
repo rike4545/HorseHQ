@@ -500,7 +500,10 @@ private struct SettingsView: View {
                 Text("Ads help reduce the administrative cost for app development and developer program fees.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
+                AdPrivacyChoicesButton()
             }
+
+            RemoveAdsSettingsSection()
 
             Section("Rider techniques (YouTube)") {
                 ForEach(RiderTechniqueTopic.allCases) { topic in

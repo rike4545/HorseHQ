@@ -124,7 +124,10 @@ private struct AdBannerPlacementView: View {
 
     var body: some View {
         Group {
-            if sessionManager.isBannerEligible {
+            // No ad request before consent allows it, and none after Remove Ads.
+            if sessionManager.isBannerEligible
+                && AdConsentGate.shared.canRequestAds
+                && !RemoveAdsStore.shared.isAdFree {
                 AdBannerView()
                     .transition(.move(edge: .bottom).combined(with: .opacity))
             }
