@@ -22,6 +22,10 @@ struct HorseHQApp: App {
     @State private var showRecoveryModeNotice = false
     @State private var didScheduleLaunchTasks = false
 
+    init() {
+        FirebaseBootstrap.configureIfAvailable()
+    }
+
     private struct ContainerBootstrap {
         let container: ModelContainer
         let usingInMemoryFallback: Bool
