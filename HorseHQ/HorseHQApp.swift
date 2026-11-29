@@ -22,6 +22,10 @@ struct HorseHQApp: App {
     @State private var showRecoveryModeNotice = false
     @State private var didScheduleLaunchTasks = false
 
+    init() {
+        FirebaseBootstrap.configureIfAvailable()
+    }
+
     private struct ContainerBootstrap {
         let container: ModelContainer
         let usingInMemoryFallback: Bool
@@ -86,6 +90,15 @@ struct HorseHQApp: App {
                 .environment(\.locale, localeRegion.locale)
                 .tint(selectedTheme.accent)
                 .preferredColorScheme(preferredAppearance.colorScheme)
+                .removeAdsSupportPrompts()
+                .task {
+                    // Separate from the launch tasks: consent waits on the user.
+                    await RemoveAdsStore.shared.load()
+                    await AdConsentGate.shared.gatherConsentAndStartAds(
+                        skipAds: RemoveAdsStore.shared.isAdFree
+                    )
+                    AdMobManager.shared.startIfNeeded()
+                }
                 .onAppear {
                     guard !didEvaluateRecoveryMode else { return }
                     didEvaluateRecoveryMode = true
@@ -107,7 +120,6 @@ struct HorseHQApp: App {
                     guard !didScheduleLaunchTasks else { return }
                     didScheduleLaunchTasks = true
 
-                    AdMobManager.shared.startIfNeeded()
                     let shouldCreateLaunchBackup = !bootstrap.usingInMemoryFallback
 
                     if shouldCreateLaunchBackup {

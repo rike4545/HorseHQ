@@ -23,11 +23,15 @@ final class AdMobManager: NSObject, FullScreenContentDelegate {
 
     override init() {}
 
-    func startIfNeeded() {
-        guard !started else { return }
-        started = true
+    /// True when consent allows ads and Remove Ads has not been bought.
+    var adsAllowed: Bool {
+        AdConsentGate.shared.canRequestAds && !RemoveAdsStore.shared.isAdFree
+    }
 
-        MobileAds.shared.start()
+    /// Call after `AdConsentGate` has run; the gate starts the Mobile Ads SDK.
+    func startIfNeeded() {
+        guard !started, adsAllowed else { return }
+        started = true
         loadInterstitialIfNeeded()
     }
 
@@ -40,6 +44,7 @@ final class AdMobManager: NSObject, FullScreenContentDelegate {
     }
 
     func maybePresentInterstitial() {
+        guard adsAllowed else { return }
         guard AppSessionManager.shared.canPresentInterstitial else {
             loadInterstitialIfNeeded()
             return
@@ -65,7 +70,7 @@ final class AdMobManager: NSObject, FullScreenContentDelegate {
     }
 
     func loadInterstitialIfNeeded() {
-        guard started else { return }
+        guard started, adsAllowed else { return }
         guard !isLoadingInterstitial else { return }
         guard interstitialAd == nil else { return }
         guard let adUnitID = interstitialUnitID() else { return }

@@ -500,7 +500,10 @@ private struct SettingsView: View {
                 Text("Ads help reduce the administrative cost for app development and developer program fees.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
+                AdPrivacyChoicesButton()
             }
+
+            RemoveAdsSettingsSection()
 
             Section("Rider techniques (YouTube)") {
                 ForEach(RiderTechniqueTopic.allCases) { topic in
@@ -1300,10 +1303,10 @@ private struct GoalEditorSheet: View {
             .navigationTitle("Add Goal")
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
-                    Button("Cancel") { dismiss() }
+                    Button("Cancel", systemImage: "xmark") { dismiss() }
                 }
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button("Save") { save() }
+                    Button("Save", systemImage: "checkmark") { save() }
                         .disabled(title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                 }
             }
@@ -3495,10 +3498,10 @@ private struct InventoryEditor: View {
                 .navigationTitle(item == nil ? "Add Item" : "Edit Item")
                 .toolbar {
                     ToolbarItem(placement: .topBarLeading) {
-                        Button("Cancel") { dismiss() }
+                        Button("Cancel", systemImage: "xmark") { dismiss() }
                     }
                     ToolbarItem(placement: .topBarTrailing) {
-                        Button("Save") { save() }
+                        Button("Save", systemImage: "checkmark") { save() }
                             .disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                     }
                 }

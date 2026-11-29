@@ -849,9 +849,9 @@ private struct AddCareGlobalView: View {
                 .magicalListStyle()
                 .navigationTitle("Add Care")
                 .toolbar {
-                    ToolbarItem(placement: .topBarLeading) { Button("Cancel") { dismiss() } }
+                    ToolbarItem(placement: .topBarLeading) { Button("Cancel", systemImage: "xmark") { dismiss() } }
                     ToolbarItem(placement: .topBarTrailing) {
-                        Button("Save") { save() }
+                        Button("Save", systemImage: "checkmark") { save() }
                             .disabled(selectedHorseID == nil || title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                     }
                 }

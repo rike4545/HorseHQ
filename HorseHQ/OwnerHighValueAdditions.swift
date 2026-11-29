@@ -146,10 +146,10 @@ private struct BarnWhiteboardEditor: View {
             .navigationTitle("Add Whiteboard Task")
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
-                    Button("Cancel") { dismiss() }
+                    Button("Cancel", systemImage: "xmark") { dismiss() }
                 }
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button("Save") {
+                    Button("Save", systemImage: "checkmark") {
                         let cleanedTitle = title.trimmingCharacters(in: .whitespacesAndNewlines)
                         let task = BarnWhiteboardTask(
                             title: cleanedTitle,
@@ -367,10 +367,10 @@ private struct MedicationWithdrawalEditor: View {
             .navigationTitle("Add Medication Timer")
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
-                    Button("Cancel") { dismiss() }
+                    Button("Cancel", systemImage: "xmark") { dismiss() }
                 }
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button("Save") {
+                    Button("Save", systemImage: "checkmark") {
                         let entry = MedicationWithdrawalEntry(
                             horseID: selectedHorseID,
                             name: name.trimmingCharacters(in: .whitespacesAndNewlines),
@@ -727,10 +727,10 @@ private struct BodyConditionWeightEditor: View {
             .navigationTitle("Add BCS/Weight")
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
-                    Button("Cancel") { dismiss() }
+                    Button("Cancel", systemImage: "xmark") { dismiss() }
                 }
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button("Save") {
+                    Button("Save", systemImage: "checkmark") {
                         guard let selectedHorseID else { return }
                         let entry = BodyConditionWeightEntry(
                             horseID: selectedHorseID,
@@ -1436,10 +1436,10 @@ private struct EmergencyDrillEditor: View {
             .navigationTitle("Log Drill")
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
-                    Button("Cancel") { dismiss() }
+                    Button("Cancel", systemImage: "xmark") { dismiss() }
                 }
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button("Save") {
+                    Button("Save", systemImage: "checkmark") {
                         let horseName = horses.first(where: { $0.id == selectedHorseID })?.name ?? ""
                         let entry = EmergencyDrillEntry(
                             scenarioRaw: scenario.rawValue,
@@ -2296,10 +2296,10 @@ private struct EmergencyIncidentReportEditor: View {
             .navigationTitle("New Incident")
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
-                    Button("Cancel") { dismiss() }
+                    Button("Cancel", systemImage: "xmark") { dismiss() }
                 }
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button("Save") {
+                    Button("Save", systemImage: "checkmark") {
                         let horseName = horses.first(where: { $0.id == selectedHorseID })?.name ?? ""
                         onSave(
                             IncidentReportEntry(
