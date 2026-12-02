@@ -5,7 +5,7 @@ struct RootView: View {
     @AppStorage("root.selection") private var selectionStorage = RootTab.today.storageKey
     @State private var selection: RootTab?
 
-    private enum RootTab: CaseIterable, Identifiable {
+    private enum RootTab: CaseIterable, Identifiable, Hashable {
         case today
         case horses
         case calendar
@@ -71,35 +71,35 @@ struct RootView: View {
                 .navigationSplitViewStyle(.balanced)
             } else {
                 TabView(selection: tabSelection) {
-                    TodayView()
-                        .safeAreaInset(edge: .bottom) { AdBannerPlacementView() }
-                        .tabItem { Label(NSLocalizedString("Planner", comment: "Root tab"), systemImage: "figure.equestrian.sports") }
-                        .tag(RootTab.today)
+                    Tab("Planner", systemImage: "figure.equestrian.sports", value: RootTab.today) {
+                        TodayView()
+                            .safeAreaInset(edge: .bottom) { AdBannerPlacementView() }
+                    }
 
-                    HorsesView()
-                        .safeAreaInset(edge: .bottom) { AdBannerPlacementView() }
-                        .tabItem { Label(NSLocalizedString("Horses", comment: "Root tab"), systemImage: "hare") }
-                        .tag(RootTab.horses)
+                    Tab("Horses", systemImage: "hare", value: RootTab.horses) {
+                        HorsesView()
+                            .safeAreaInset(edge: .bottom) { AdBannerPlacementView() }
+                    }
 
-                    CalendarView()
-                        .safeAreaInset(edge: .bottom) { AdBannerPlacementView() }
-                        .tabItem { Label(NSLocalizedString("Schedule", comment: "Root tab"), systemImage: "calendar") }
-                        .tag(RootTab.calendar)
+                    Tab("Schedule", systemImage: "calendar", value: RootTab.calendar) {
+                        CalendarView()
+                            .safeAreaInset(edge: .bottom) { AdBannerPlacementView() }
+                    }
 
-                    EquiKeepOperationsView()
-                        .safeAreaInset(edge: .bottom) { AdBannerPlacementView() }
-                        .tabItem { Label(NSLocalizedString("Operations", comment: "Root tab"), systemImage: "building.2") }
-                        .tag(RootTab.operations)
+                    Tab("Operations", systemImage: "building.2", value: RootTab.operations) {
+                        EquiKeepOperationsView()
+                            .safeAreaInset(edge: .bottom) { AdBannerPlacementView() }
+                    }
 
-                    EquiKeepAssistantView()
-                        .safeAreaInset(edge: .bottom) { AdBannerPlacementView() }
-                        .tabItem { Label(NSLocalizedString("Assistant", comment: "Root tab"), systemImage: "sparkles") }
-                        .tag(RootTab.assistant)
+                    Tab("Assistant", systemImage: "sparkles", value: RootTab.assistant) {
+                        EquiKeepAssistantView()
+                            .safeAreaInset(edge: .bottom) { AdBannerPlacementView() }
+                    }
 
-                    MoreView()
-                        .safeAreaInset(edge: .bottom) { AdBannerPlacementView() }
-                        .tabItem { Label(NSLocalizedString("Trunk", comment: "Root tab"), systemImage: "shippingbox.circle") }
-                        .tag(RootTab.more)
+                    Tab("Trunk", systemImage: "shippingbox.circle", value: RootTab.more) {
+                        MoreView()
+                            .safeAreaInset(edge: .bottom) { AdBannerPlacementView() }
+                    }
                 }
                 .tabBarMinimizeBehavior(.onScrollDown)
                 .magicalToolbar()

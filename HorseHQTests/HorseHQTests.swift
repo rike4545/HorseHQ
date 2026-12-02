@@ -47,4 +47,26 @@ struct HorseHQTests {
         )
     }
 
+    @Test func monthlyBillingCadenceAdvancesOneMonth() async throws {
+        let calendar = Calendar(identifier: .gregorian)
+        let start = try #require(calendar.date(from: DateComponents(year: 2026, month: 9, day: 25)))
+        let next = BillingCadence.monthly.nextDate(after: start)
+        let components = calendar.dateComponents([.year, .month, .day], from: next)
+
+        #expect(components.year == 2026)
+        #expect(components.month == 10)
+        #expect(components.day == 25)
+    }
+
+    @Test func quarterlyBillingCadenceAdvancesThreeMonths() async throws {
+        let calendar = Calendar(identifier: .gregorian)
+        let start = try #require(calendar.date(from: DateComponents(year: 2026, month: 9, day: 25)))
+        let next = BillingCadence.quarterly.nextDate(after: start)
+        let components = calendar.dateComponents([.year, .month, .day], from: next)
+
+        #expect(components.year == 2026)
+        #expect(components.month == 12)
+        #expect(components.day == 25)
+    }
+
 }
