@@ -115,7 +115,7 @@ struct TodayView: View {
                         Section {
                             GlassCard {
                                 VStack(alignment: .leading, spacing: 12) {
-                                    Label("Quick start before ads", systemImage: "sparkles")
+                                    Label("Quick start before ads", systemImage: "bolt")
                                         .font(.headline)
 
                                     Text("Set up the planner first. We hold ads until you have a moment to get oriented.")
@@ -203,7 +203,7 @@ struct TodayView: View {
                         Section {
                             GlassCard {
                                 VStack(alignment: .leading, spacing: 12) {
-                                    Label("Daily barn affirmation", systemImage: "sparkles")
+                                    Label("Daily barn affirmation", systemImage: "sun.max")
                                         .font(.headline)
 
                                     Text("\"\(currentAffirmation.text)\"")
