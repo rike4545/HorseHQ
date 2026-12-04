@@ -19,13 +19,10 @@ struct AdPlacementConfigTests {
     @Test func debugBuildsUseGoogleTestBanner() {
         #expect(AdMobManager.shared.bannerUnitID() == AdMobConfig.testBannerAdUnitID)
         #expect(AdMobConfig.testBannerAdUnitID.hasPrefix(googleTestUnit))
-        #expect(AdMobConfig.testInterstitialAdUnitID.hasPrefix(googleTestUnit))
     }
 
     @Test func liveBannerBelongsToPublisher() {
         #expect(AdMobConfig.bannerAdUnitID.hasPrefix(publisherUnit))
-        // No live interstitial unit yet: release builds skip interstitials until one is set.
-        #expect(AdMobConfig.interstitialAdUnitID.isEmpty || AdMobConfig.interstitialAdUnitID.hasPrefix(publisherUnit))
     }
 
     @Test func infoPlistAppIDMatchesCode() {

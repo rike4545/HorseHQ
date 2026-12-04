@@ -107,9 +107,6 @@ struct HorseHQApp: App {
                 }
                 .onChange(of: scenePhase) { _, newPhase in
                     AppSessionManager.shared.handleScenePhase(newPhase)
-                    if newPhase == .active {
-                        AdMobManager.shared.loadInterstitialIfNeeded()
-                    }
                 }
                 .alert("Using temporary data mode", isPresented: $showRecoveryModeNotice) {
                     Button("OK", role: .cancel) {}
