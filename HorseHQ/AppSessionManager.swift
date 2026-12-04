@@ -3,27 +3,11 @@ import SwiftUI
 
 struct AdPolicy {
     static let bannerDelay: TimeInterval = 30
-    static let minSessionForInterstitial: TimeInterval = 60
-    static let minInterstitialGap: TimeInterval = 150
 
     let onboardingCompleted: Bool
 
     func allowsBanner(sessionDuration: TimeInterval) -> Bool {
         onboardingCompleted && sessionDuration >= Self.bannerDelay
-    }
-
-    func allowsInterstitial(
-        sessionDuration: TimeInterval,
-        isReturningUser: Bool,
-        lastInterstitialAt: Date?,
-        now: Date = .now
-    ) -> Bool {
-        guard onboardingCompleted else { return false }
-        guard isReturningUser else { return false }
-        guard sessionDuration >= Self.minSessionForInterstitial else { return false }
-
-        guard let lastInterstitialAt else { return true }
-        return now.timeIntervalSince(lastInterstitialAt) >= Self.minInterstitialGap
     }
 }
 
@@ -46,7 +30,6 @@ final class AppSessionManager: ObservableObject {
     private enum Key {
         static let sessionCount = "session.count"
         static let onboardingCompleted = "onboarding.completed"
-        static let lastInterstitialAt = "ads.interstitial.lastShownAt"
         static let lastBackgroundAt = "session.lastBackgroundAt"
     }
 
@@ -66,18 +49,6 @@ final class AppSessionManager: ObservableObject {
         sessionCount >= 2
     }
 
-    var lastInterstitialDate: Date? {
-        defaults.object(forKey: Key.lastInterstitialAt) as? Date
-    }
-
-    var canPresentInterstitial: Bool {
-        AdPolicy(onboardingCompleted: onboardingCompleted).allowsInterstitial(
-            sessionDuration: sessionDuration,
-            isReturningUser: isReturningUser,
-            lastInterstitialAt: lastInterstitialDate
-        )
-    }
-
     func handleScenePhase(_ phase: ScenePhase) {
         switch phase {
         case .active:
@@ -94,11 +65,6 @@ final class AppSessionManager: ObservableObject {
         onboardingCompleted = true
         defaults.set(true, forKey: Key.onboardingCompleted)
         refreshDerivedState(now: .now)
-    }
-
-    func noteInterstitialShown(at date: Date = .now) {
-        defaults.set(date, forKey: Key.lastInterstitialAt)
-        refreshDerivedState(now: date)
     }
 
     private func becomeActive(now: Date = .now) {
